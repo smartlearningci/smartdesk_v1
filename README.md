@@ -137,15 +137,23 @@ A base operacional utiliza o serviço `db` (PostgreSQL 16), acessível apenas na
 
 ## Notebook 20 — Monitorização com Grafana
 
-Este repositório inclui uma extensão de demonstração **opcional** em `compose.monitor.yaml`, sem alterar o SmartDesk, o Jenkinsfile ou o volume PostgreSQL. Acrescenta Blackbox Exporter, Prometheus e Grafana, com origem de dados e dashboard inicial configurados automaticamente.
+Este repositório inclui uma extensão de demonstração **opcional** em `compose.monitor.yaml`, sem alterar o Jenkinsfile, as permissões dos utilizadores ou o volume PostgreSQL. Acrescenta Blackbox Exporter, Prometheus e Grafana e inclui um pequeno endpoint `/metrics` no SmartDesk. As métricas são **agregadas**, sem nomes, emails, títulos de tickets ou identificadores individuais. O ficheiro `requirements.txt` inclui `prometheus-client`, instalado automaticamente **dentro do contentor**.
 
 1. Na pasta `smartdesk_v1`, conservar o `.env` existente (ou copiar `.env.example` apenas numa instalação nova).
 2. Acrescentar ao `.env` uma variável `GRAFANA_PASSWORD` com uma palavra-passe própria.
 3. Validar: `docker compose -f compose.yaml -f compose.monitor.yaml config --quiet`.
 4. Iniciar: `docker compose -f compose.yaml -f compose.monitor.yaml up -d --build`.
 5. Abrir SmartDesk em `http://127.0.0.1:8080`, Prometheus em `http://127.0.0.1:9090/targets` e Grafana em `http://127.0.0.1:3000`.
-6. No Grafana, entrar com `admin` e a palavra-passe definida; abrir **Dashboards → SmartDesk → SmartDesk - Disponibilidade HTTP**.
+6. Se for a primeira utilização do SmartDesk, criar as contas fictícias de Ana, Miguel e Sofia com `docker compose -f compose.yaml -f compose.monitor.yaml exec web python -m scripts.create_demo_users` (introduzir palavras-passe de pelo menos oito caracteres). Se já existirem, o script não as substitui.
+7. No Grafana, entrar com `admin` e a palavra-passe definida; abrir **Dashboards → SmartDesk → SmartDesk - Operações em tempo real**.
 
-O dashboard mostra disponibilidade HTTP (`probe_success`), código HTTP, duração e o histórico da falha/recuperação. Não mede automaticamente tickets nem pedidos à IA. Para uma falha controlada, parar e voltar a iniciar apenas `web` com `docker compose -f compose.yaml -f compose.monitor.yaml stop web` e `start web`.
+Este segundo dashboard mostra **tickets totais, tickets abertos, tickets por estado, pedidos HTTP, erros 4xx/5xx, latência HTTP e disponibilidade**. Para uma demonstração interativa:
 
-**Conservar os dados:** utilizar `down` sem `-v`. O Notebook 20 descreve a demonstração completa e a criação manual de um segundo dashboard na interface do Grafana. A configuração e o JSON foram verificados estaticamente; a execução real com Docker deverá ser confirmada no ensaio.
+- Entrar como Ana no SmartDesk, criar um ticket e aguardar 10–20 segundos: o total e os abertos aumentam no Grafana.
+- Entrar como Sofia, atribuir o ticket a Miguel; entrar como Miguel, iniciar e resolver o ticket: o painel de estados muda de **Aberto** para **Em tratamento** e **Resolvido**.
+- Como Sofia, visitar `/tickets/987654321` para produzir uma resposta 404 controlada: o painel de erros aumenta. Esta ação não altera tickets.
+- Parar e voltar a iniciar apenas `web` com `docker compose -f compose.yaml -f compose.monitor.yaml stop web` e `start web`: o histórico de disponibilidade regista **1 → 0 → 1**.
+
+O dashboard anterior **SmartDesk - Disponibilidade HTTP** continua disponível. O Prometheus recolhe dois jobs distintos: `smartdesk_http` (sonda externa via Blackbox) e `smartdesk_app` (métricas internas em `/metrics`). Não mede CPU, memória nem pedidos à IA.
+
+**Conservar os dados:** utilizar `down` sem `-v`. O Notebook 20 descreve os passos completos desde `git clone/pull`, a operação real do SmartDesk, a exploração dos gráficos e a criação manual de um painel no Grafana. Os testes FastAPI/SQLite das métricas passaram; a execução real com Docker e Grafana deverá ser confirmada no ensaio.

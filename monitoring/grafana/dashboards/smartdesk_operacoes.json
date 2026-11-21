@@ -1,0 +1,116 @@
+{
+  "id": null,
+  "uid": "smartdesk-operacoes",
+  "title": "SmartDesk - Operações em tempo real",
+  "description": "Laboratório SMART LEARNING: criar/resolver tickets, consultar páginas, observar erros e simular indisponibilidade. Dados agregados e sem informação pessoal.",
+  "tags": ["smartdesk", "aula", "metricas", "tickets"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "templating": {"list": []},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Tickets registados (total atual)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "smartdesk_tickets_current", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0},
+      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 2,
+      "title": "Tickets abertos (agora)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "smartdesk_tickets{state=\"Aberto\"}", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 0},
+      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 3,
+      "title": "Pedidos HTTP (últimos 5 minutos)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(increase(smartdesk_http_requests_total[5m])) or vector(0)", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 6, "x": 12, "y": 0},
+      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 4,
+      "title": "Erros HTTP 4xx/5xx (últimos 5 minutos)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(increase(smartdesk_http_requests_total{status=~\"4..|5..\"}[5m])) or vector(0)", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 6, "x": 18, "y": 0},
+      "fieldConfig": {"defaults": {"decimals": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 5,
+      "title": "Tickets por estado (quantidade atual)",
+      "type": "bargauge",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "smartdesk_tickets", "legendFormat": "{{state}}", "refId": "A"}],
+      "gridPos": {"h": 8, "w": 10, "x": 0, "y": 5},
+      "fieldConfig": {"defaults": {"decimals": 0, "min": 0}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "orientation": "horizontal", "displayMode": "basic", "showUnfilled": true}
+    },
+    {
+      "id": 6,
+      "title": "Pedidos por página/operação (janela de 5 minutos)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (route) (increase(smartdesk_http_requests_total[5m]))", "legendFormat": "{{route}}", "refId": "A"}],
+      "gridPos": {"h": 8, "w": 14, "x": 10, "y": 5},
+      "fieldConfig": {"defaults": {"min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
+    },
+    {
+      "id": 7,
+      "title": "Tempo médio de resposta HTTP (5 minutos)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "(sum(rate(smartdesk_http_request_duration_seconds_sum[5m])) / clamp_min(sum(rate(smartdesk_http_request_duration_seconds_count[5m])), 0.000001)) or vector(0)", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 8, "x": 0, "y": 13},
+      "fieldConfig": {"defaults": {"unit": "s", "decimals": 3}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 8,
+      "title": "SmartDesk acessível? (1 = sim; 0 = não)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_success{job=\"smartdesk_http\"}", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 8, "x": 8, "y": 13},
+      "fieldConfig": {"defaults": {"decimals": 0, "min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 9,
+      "title": "Código HTTP da verificação externa",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_http_status_code{job=\"smartdesk_http\"}", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 13},
+      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 10,
+      "title": "Histórico de disponibilidade: falha e recuperação",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_success{job=\"smartdesk_http\"}", "legendFormat": "SmartDesk", "refId": "A"}],
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 18},
+      "fieldConfig": {"defaults": {"min": 0, "max": 1, "decimals": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from .demo_seed import seed_demo_users
 from .database import connect, initialize
+from .observability import install_observability
 from .auth import verify, current
 from . import services
 
@@ -41,6 +42,10 @@ def create_app(path=None, secret=None):
 
     def connection():
         return connect(path)
+
+    # Prometheus observa pedidos HTTP e quantidades agregadas de tickets.
+    # Nao altera as rotas de negocio nem o controlo de acesso.
+    install_observability(app, connection)
 
     def render(request, template, **context):
         return templates.TemplateResponse(request, template, context)
