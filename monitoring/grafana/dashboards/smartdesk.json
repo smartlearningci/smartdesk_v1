@@ -1,0 +1,66 @@
+{
+  "id": null,
+  "uid": "smartdesk-http",
+  "title": "SmartDesk - Disponibilidade HTTP",
+  "description": "Laboratório SMART LEARNING: estado HTTP, duração e falha controlada. Não mede tickets nem a IA.",
+  "tags": ["smartdesk", "aula", "observabilidade"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "templating": {"list": []},
+  "panels": [
+    {
+      "id": 1,
+      "title": "SmartDesk responde? (1 = sim; 0 = não)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_success{job=\"smartdesk_http\"}", "refId": "A"}],
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 0},
+      "fieldConfig": {"defaults": {"decimals": 0, "min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 2,
+      "title": "Código HTTP da última verificação",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_http_status_code{job=\"smartdesk_http\"}", "refId": "A"}],
+      "gridPos": {"h": 6, "w": 8, "x": 8, "y": 0},
+      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 3,
+      "title": "Duração do teste (segundos)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_duration_seconds{job=\"smartdesk_http\"}", "refId": "A"}],
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 0},
+      "fieldConfig": {"defaults": {"unit": "s", "decimals": 3}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 4,
+      "title": "Histórico de disponibilidade (1 → 0 → 1)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_success{job=\"smartdesk_http\"}", "legendFormat": "SmartDesk", "refId": "A"}],
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 6},
+      "fieldConfig": {"defaults": {"min": 0, "max": 1, "decimals": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}
+    },
+    {
+      "id": 5,
+      "title": "Evolução da duração das verificações HTTP",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "probe_duration_seconds{job=\"smartdesk_http\"}", "legendFormat": "Segundos", "refId": "A"}],
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 15},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}
+    }
+  ]
+}

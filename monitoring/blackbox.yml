@@ -1,0 +1,9 @@
+# Teste HTTP: a página inicial do SmartDesk redireciona para o login.
+modules:
+  smartdesk_http:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      follow_redirects: false
+      valid_status_codes: [200, 301, 302, 303, 307, 308]

@@ -134,3 +134,18 @@ A sessão de demonstração local foi dada como terminada, mas **não foram forn
 ## Evolução V2 — PostgreSQL
 
 A base operacional utiliza o serviço `db` (PostgreSQL 16), acessível apenas na rede interna Compose. O serviço `web` aguarda o healthcheck de `db`. O esquema `users`/`tickets` é inicializado sem apagar registos. O volume `postgres_data` preserva utilizadores e tickets entre reinícios. Os testes SQLite antigos mantêm-se isolados, e os testes PostgreSQL utilizam esquemas temporários. Consulte [a arquitetura PostgreSQL](docs/arquitetura/04_persistencia_postgresql.md). **Não foi executada nem comprovada a migração dos dados SQLite anteriores.**
+
+## Notebook 20 — Monitorização com Grafana
+
+Este repositório inclui uma extensão de demonstração **opcional** em `compose.monitor.yaml`, sem alterar o SmartDesk, o Jenkinsfile ou o volume PostgreSQL. Acrescenta Blackbox Exporter, Prometheus e Grafana, com origem de dados e dashboard inicial configurados automaticamente.
+
+1. Na pasta `smartdesk_v1`, conservar o `.env` existente (ou copiar `.env.example` apenas numa instalação nova).
+2. Acrescentar ao `.env` uma variável `GRAFANA_PASSWORD` com uma palavra-passe própria.
+3. Validar: `docker compose -f compose.yaml -f compose.monitor.yaml config --quiet`.
+4. Iniciar: `docker compose -f compose.yaml -f compose.monitor.yaml up -d --build`.
+5. Abrir SmartDesk em `http://127.0.0.1:8080`, Prometheus em `http://127.0.0.1:9090/targets` e Grafana em `http://127.0.0.1:3000`.
+6. No Grafana, entrar com `admin` e a palavra-passe definida; abrir **Dashboards → SmartDesk → SmartDesk - Disponibilidade HTTP**.
+
+O dashboard mostra disponibilidade HTTP (`probe_success`), código HTTP, duração e o histórico da falha/recuperação. Não mede automaticamente tickets nem pedidos à IA. Para uma falha controlada, parar e voltar a iniciar apenas `web` com `docker compose -f compose.yaml -f compose.monitor.yaml stop web` e `start web`.
+
+**Conservar os dados:** utilizar `down` sem `-v`. O Notebook 20 descreve a demonstração completa e a criação manual de um segundo dashboard na interface do Grafana. A configuração e o JSON foram verificados estaticamente; a execução real com Docker deverá ser confirmada no ensaio.
